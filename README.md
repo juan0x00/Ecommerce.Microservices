@@ -33,10 +33,10 @@ Diagramas adicionales en `docs/img/`: secuencia de creación de pedido, capas de
 | Documento | Contenido |
 | --- | --- |
 | [Informe final (PDF)](docs/Informe_Caso_Practico_103.pdf) | Informe de evaluación con portada oficial, APA 7, figuras y tablas de pruebas y métricas |
-| `docs/01-arquitectura.md` | Visión de la arquitectura, comunicación, resiliencia, seguridad y decisiones |
-| `docs/02-microservicios.md` | Ficha de cada servicio: propósito, tecnologías, endpoints, interacciones y escalabilidad |
-| `docs/adr/` | Registro de decisiones de arquitectura (microservicios, CQRS, REST y eventos, Polly, MailKit) |
-| `docs/evidencias/prueba-e2e.txt` | Salida de la prueba de extremo a extremo y métricas capturadas |
+| [docs/01-arquitectura.md](docs/01-arquitectura.md) | Visión de la arquitectura, comunicación, resiliencia, seguridad y decisiones |
+| [docs/02-microservicios.md](docs/02-microservicios.md) | Ficha de cada servicio: propósito, tecnologías, endpoints, interacciones y escalabilidad |
+| [docs/adr/](docs/adr/) | Registro de decisiones de arquitectura (microservicios, CQRS, REST y eventos, Polly, MailKit) |
+| [docs/evidencias/prueba-e2e.txt](docs/evidencias/prueba-e2e.txt) | Salida de la prueba de extremo a extremo y métricas capturadas |
 
 ## Requisitos
 
