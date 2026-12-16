@@ -92,11 +92,13 @@ curl http://localhost:8084/api/notifications/order/ORDER_ID
 
 Casos de rechazo incluidos en la simulación: un correo terminado en `@rechazo.test` o un total mayor a 50,000 hace que la pasarela simulada rechace el pago; el pedido queda en `PaymentFailed` y el stock reservado se libera.
 
+## Prueba end-to-end (PowerShell 5.1+)
 
-## Flujo de prueba EJECUTE ESTE FLUJO DE PRUEBAS EN CASO DE QUE EL PRIMERO NO FUNCIONE
-# ============================================================
-# 1. Crear un producto (Products API :8081)
-# ============================================================
+> Requiere que los 4 servicios estén arriba (`docker compose up`).
+
+### 1. Crear un producto — Products API `:8081`
+
+```powershell
 $productBody = @{
     name        = "Laptop Pro 14"
     description = "16GB RAM"
@@ -110,12 +112,12 @@ $product = Invoke-RestMethod -Uri "http://localhost:8081/api/products" `
                              -Body $productBody
 
 $PRODUCT_ID = $product.id
-Write-Host "Producto creado: $PRODUCT_ID" -ForegroundColor Green
+Write-Host "Producto creado: $PRODUCT_ID"
+```
 
+### 2. Registrar usuario — Users API `:8082`
 
-# ============================================================
-# 2. Registrar usuario (Users API :8082)
-# ============================================================
+```powershell
 $registerBody = @{
     fullName = "Juan Coronado"
     email    = "juan@correo.com"
@@ -126,13 +128,11 @@ Invoke-RestMethod -Uri "http://localhost:8082/api/users/register" `
                   -Method Post `
                   -ContentType "application/json" `
                   -Body $registerBody | Out-Null
+```
 
-Write-Host "Usuario registrado." -ForegroundColor Green
+### 3. Login y obtener el token
 
-
-# ============================================================
-# 3. Login y obtener el token
-# ============================================================
+```powershell
 $loginBody = @{
     email    = "juan@correo.com"
     password = "Password123"
@@ -144,12 +144,11 @@ $login = Invoke-RestMethod -Uri "http://localhost:8082/api/users/login" `
                            -Body $loginBody
 
 $TOKEN = $login.accessToken
-Write-Host "Token obtenido (primeros 20 chars): $($TOKEN.Substring(0,20))..." -ForegroundColor Green
+```
 
+### 4. Crear pedido — Orders API `:8083`
 
-# ============================================================
-# 4. Crear pedido (Orders API :8083)
-# ============================================================
+```powershell
 $orderBody = @{
     items = @(
         @{
@@ -166,16 +165,24 @@ $order = Invoke-RestMethod -Uri "http://localhost:8083/api/orders" `
                            -Body $orderBody
 
 $ORDER_ID = $order.id
-Write-Host "Pedido creado: $ORDER_ID  (status=$($order.status), total=$($order.total))" -ForegroundColor Green
+Write-Host "Pedido creado: $ORDER_ID (status=$($order.status), total=$($order.total))"
+```
 
+### 5. Ver la notificación registrada — Notifications API `:8084`
 
-# ============================================================
-# 5. Ver la notificación registrada (Notifications API :8084)
-# ============================================================
-$notification = Invoke-RestMethod -Uri "http://localhost:8084/api/notifications/order/$ORDER_ID" `
-                                  -Headers @{ Authorization = "Bearer $TOKEN" }
+```powershell
+Invoke-RestMethod -Uri "http://localhost:8084/api/notifications/order/$ORDER_ID" `
+                  -Headers @{ Authorization = "Bearer $TOKEN" } | Format-List
+```
 
-$notification | Format-List
+### 6. Ver el correo en MailHog
+
+```powershell
+Start-Process "http://localhost:8025"
+```
+
+> El worker de notificaciones consume el evento de forma asíncrona; si el paso 5 devuelve `404`, espera ~2 segundos y reintenta.
+
 
 ## Pruebas
 
