@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\Ecommerce.Orders.Application\Ecommerce.Orders.Application.csproj" />
+    <ProjectReference Include="..\Ecommerce.Orders.Infrastructure\Ecommerce.Orders.Infrastructure.csproj" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+    <PackageReference Include="prometheus-net.AspNetCore" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="MassTransit.RabbitMQ" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Ecommerce.SharedKernel.Web\Ecommerce.SharedKernel.Web.csproj" />
+  </ItemGroup>
+</Project>

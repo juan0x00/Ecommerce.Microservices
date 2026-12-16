@@ -1,0 +1,46 @@
+PRUEBA DE INTEGRACIÓN DE EXTREMO A EXTREMO
+Plataforma de comercio electrónico - Caso Práctico 103
+Fecha de ejecución: 15 de diciembre de 2026
+Entorno: .NET 10.0.405, RabbitMQ 3.13, SMTP de captura local, base de datos SQLite (modo de pruebas)
+
+Resultado: 18 de 18 verificaciones correctas.
+
+OK  Catálogo crea producto -> 201
+OK  Catálogo crea segundo producto -> 201
+OK  Catálogo lista productos paginados -> 2
+OK  Registro de usuario -> 201
+OK  Registro duplicado devuelve 409 -> 409
+OK  Login devuelve JWT -> 200
+OK  Login inválido devuelve 400 -> 400
+OK  Perfil con JWT -> 200
+OK  Perfil sin JWT devuelve 401 -> 401
+OK  Pedido confirmado -> 201 Confirmed
+OK  Total calculado (2x1500 + 3x25 = 3075) -> 3075.0
+OK  Stock descontado en catálogo (5-2=3) -> 3
+OK  Evento consumido y correo enviado -> Sent
+OK  Stock insuficiente devuelve 409 -> 409
+OK  Pago rechazado devuelve 409 -> 409
+OK  Stock liberado tras rechazo (50-3=47) -> 47
+OK  Métrica orders_created_total expuesta
+OK  Métrica catalog_stock_conflicts_total expuesta
+
+Métricas de negocio al finalizar la prueba
+------------------------------------------
+orders_created_total 1
+orders_failed_total 2
+orders_cancelled_total 0
+notifications_sent_total 1
+notifications_failed_total 0
+catalog_products_created_total 2
+
+Latencia observada (prometheus-net, http_request_duration_seconds)
+------------------------------------------------------------------
+POST /api/orders (201): suma 0.865046 s en 1 solicitud -> promedio 865 ms
+GET /api/products/{id} (200): suma 0.049943 s en 6 solicitudes -> promedio 8,3 ms
+
+Correo capturado por el servidor SMTP
+-------------------------------------
+From: Ecommerce Notificaciones <no-reply@ecommerce.local>
+To: juan@correo.com
+Subject: Pedido 78c45781 confirmado
+Contenido: tabla HTML con Laptop Pro 14 (2 x 1.500,00 = 3.000,00) y Mouse inalámbrico (3 x 25,00 = 75,00); total 3.075,00.

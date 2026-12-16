@@ -1,0 +1,39 @@
+sequenceDiagram
+    autonumber
+    actor C as Cliente
+    participant O as Pedidos API
+    participant Cat as Catálogo API
+    participant P as Pasarela simulada
+    participant R as RabbitMQ
+    participant N as Notificaciones API
+    participant M as MailHog
+
+    C->>O: POST /api/orders (JWT)
+    O->>O: Valida token y extrae userId/email
+    loop Por cada línea del pedido
+        O->>Cat: GET /api/products/{id} (Polly: retry + circuit breaker + timeout)
+        Cat-->>O: Producto y stock disponible
+    end
+    alt Stock insuficiente o producto inexistente
+        O-->>C: 409/404 ProblemDetails
+    else Stock disponible
+        loop Reserva de stock
+            O->>Cat: POST /api/products/{id}/reserve
+            Cat-->>O: 200 OK
+        end
+        O->>P: ChargeAsync(total)
+        alt Pago aprobado
+            P-->>O: Approved
+            O->>O: Guarda pedido Confirmed
+            O->>R: Publish OrderConfirmed
+            O-->>C: 201 Created
+            R->>N: Consume OrderConfirmed
+            N->>M: Envía correo SMTP
+            N->>N: Registra notificación Sent
+        else Pago rechazado
+            P-->>O: Rejected
+            O->>Cat: POST /release (compensación)
+            O->>O: Guarda pedido PaymentFailed
+            O-->>C: 409 ProblemDetails
+        end
+    end

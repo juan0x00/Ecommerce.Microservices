@@ -1,0 +1,26 @@
+flowchart TB
+    subgraph Host["Host con Docker Compose (red ecommerce)"]
+        subgraph Apps["Contenedores de aplicación"]
+            A1["catalog-api :8081"]
+            A2["users-api :8082"]
+            A3["orders-api :8083"]
+            A4["notifications-api :8084"]
+        end
+
+        subgraph Infra["Infraestructura"]
+            SQL[("sqlserver :1433<br/>CatalogDb, UsersDb,<br/>OrdersDb, NotificationsDb")]
+            RMQ[["rabbitmq :5672<br/>consola :15672"]]
+            MH["mailhog :1025<br/>UI :8025"]
+            PR["prometheus :9090"]
+        end
+    end
+
+    A1 --> SQL
+    A2 --> SQL
+    A3 --> SQL
+    A4 --> SQL
+    A3 -->|"REST"| A1
+    A3 -->|"AMQP"| RMQ
+    RMQ --> A4
+    A4 -->|"SMTP"| MH
+    PR -.->|"scrape /metrics"| Apps

@@ -1,0 +1,39 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Ecommerce.Contracts/Ecommerce.Contracts.csproj" />
+    <Project Path="src/BuildingBlocks/Ecommerce.SharedKernel.Web/Ecommerce.SharedKernel.Web.csproj" />
+    <Project Path="src/BuildingBlocks/Ecommerce.SharedKernel/Ecommerce.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/" />
+  <Folder Name="/src/Services/Catalog/">
+    <Project Path="src/Services/Catalog/Ecommerce.Catalog.Api/Ecommerce.Catalog.Api.csproj" />
+    <Project Path="src/Services/Catalog/Ecommerce.Catalog.Application/Ecommerce.Catalog.Application.csproj" />
+    <Project Path="src/Services/Catalog/Ecommerce.Catalog.Domain/Ecommerce.Catalog.Domain.csproj" />
+    <Project Path="src/Services/Catalog/Ecommerce.Catalog.Infrastructure/Ecommerce.Catalog.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Notifications/">
+    <Project Path="src/Services/Notifications/Ecommerce.Notifications.Api/Ecommerce.Notifications.Api.csproj" />
+    <Project Path="src/Services/Notifications/Ecommerce.Notifications.Application/Ecommerce.Notifications.Application.csproj" />
+    <Project Path="src/Services/Notifications/Ecommerce.Notifications.Domain/Ecommerce.Notifications.Domain.csproj" />
+    <Project Path="src/Services/Notifications/Ecommerce.Notifications.Infrastructure/Ecommerce.Notifications.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Orders/">
+    <Project Path="src/Services/Orders/Ecommerce.Orders.Api/Ecommerce.Orders.Api.csproj" />
+    <Project Path="src/Services/Orders/Ecommerce.Orders.Application/Ecommerce.Orders.Application.csproj" />
+    <Project Path="src/Services/Orders/Ecommerce.Orders.Domain/Ecommerce.Orders.Domain.csproj" />
+    <Project Path="src/Services/Orders/Ecommerce.Orders.Infrastructure/Ecommerce.Orders.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Users/">
+    <Project Path="src/Services/Users/Ecommerce.Users.Api/Ecommerce.Users.Api.csproj" />
+    <Project Path="src/Services/Users/Ecommerce.Users.Application/Ecommerce.Users.Application.csproj" />
+    <Project Path="src/Services/Users/Ecommerce.Users.Domain/Ecommerce.Users.Domain.csproj" />
+    <Project Path="src/Services/Users/Ecommerce.Users.Infrastructure/Ecommerce.Users.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ecommerce.Catalog.UnitTests/Ecommerce.Catalog.UnitTests.csproj" />
+    <Project Path="tests/Ecommerce.Notifications.UnitTests/Ecommerce.Notifications.UnitTests.csproj" />
+    <Project Path="tests/Ecommerce.Orders.UnitTests/Ecommerce.Orders.UnitTests.csproj" />
+    <Project Path="tests/Ecommerce.Users.UnitTests/Ecommerce.Users.UnitTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "Ecommerce.Orders.Api": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:51155;http://localhost:51156"
+    }
+  }
+}

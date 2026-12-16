@@ -1,0 +1,40 @@
+flowchart LR
+    Cliente["Cliente / Swagger UI"]
+
+    subgraph Servicios["Microservicios .NET 10 (Clean Architecture + CQRS)"]
+        Catalog["Catálogo API<br/>:8081"]
+        Users["Usuarios API<br/>:8082"]
+        Orders["Pedidos API<br/>:8083"]
+        Notifications["Notificaciones API<br/>:8084"]
+    end
+
+    subgraph Datos["Bases de datos (una por servicio)"]
+        CatalogDb[("CatalogDb")]
+        UsersDb[("UsersDb")]
+        OrdersDb[("OrdersDb")]
+        NotificationsDb[("NotificationsDb")]
+    end
+
+    Rabbit[["RabbitMQ<br/>OrderConfirmed"]]
+    Mail["MailHog<br/>SMTP :1025 / UI :8025"]
+    Prom["Prometheus<br/>:9090"]
+
+    Cliente -->|"HTTP/REST + JWT"| Users
+    Cliente -->|"HTTP/REST + JWT"| Orders
+    Cliente -->|"HTTP/REST"| Catalog
+    Cliente -->|"HTTP/REST"| Notifications
+
+    Users --> UsersDb
+    Catalog --> CatalogDb
+    Orders --> OrdersDb
+    Notifications --> NotificationsDb
+
+    Orders -->|"REST + Polly<br/>consulta y reserva stock"| Catalog
+    Orders -->|"publica evento"| Rabbit
+    Rabbit -->|"entrega evento"| Notifications
+    Notifications -->|"SMTP (MailKit)"| Mail
+
+    Catalog -.->|"/metrics"| Prom
+    Users -.->|"/metrics"| Prom
+    Orders -.->|"/metrics"| Prom
+    Notifications -.->|"/metrics"| Prom

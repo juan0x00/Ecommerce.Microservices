@@ -1,0 +1,25 @@
+flowchart TB
+    subgraph API["Capa API (Minimal APIs)"]
+        E["Endpoints REST<br/>validación de entrada<br/>ProblemDetails / JWT"]
+    end
+
+    subgraph APP["Capa Application"]
+        H["Comandos y consultas<br/>MediatR (CQRS)"]
+        P["Puertos<br/>IProductRepository, ICatalogClient..."]
+    end
+
+    subgraph DOM["Capa Domain"]
+        D["Entidades y reglas de negocio<br/>Product, Order, User"]
+    end
+
+    subgraph INF["Capa Infrastructure"]
+        EF["EF Core + SQL Server"]
+        HTTP["HttpClient + Polly"]
+        MQ["MassTransit / RabbitMQ"]
+        SMTP["MailKit"]
+    end
+
+    E --> H
+    H --> D
+    H --> P
+    INF -.->|"implementa los puertos"| P

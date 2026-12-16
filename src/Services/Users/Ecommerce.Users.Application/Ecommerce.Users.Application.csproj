@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Ecommerce.Users.Domain\Ecommerce.Users.Domain.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Ecommerce.SharedKernel\Ecommerce.SharedKernel.csproj" />
+    <PackageReference Include="MediatR" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,155 @@
+name: ecommerce-microservices
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: ecommerce-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: "${SQL_SA_PASSWORD:-Your_password123!}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - ecommerce
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: ecommerce-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: "${RABBITMQ_USER:-guest}"
+      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD:-guest}"
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ecommerce
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: ecommerce-mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - ecommerce
+
+  catalog-api:
+    build:
+      context: .
+      dockerfile: src/Services/Catalog/Ecommerce.Catalog.Api/Dockerfile
+    container_name: ecommerce-catalog
+    environment:
+      ConnectionStrings__CatalogDb: "Server=sqlserver,1433;Database=CatalogDb;User Id=sa;Password=${SQL_SA_PASSWORD:-Your_password123!};TrustServerCertificate=True;Encrypt=False"
+    ports:
+      - "8081:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - ecommerce
+
+  users-api:
+    build:
+      context: .
+      dockerfile: src/Services/Users/Ecommerce.Users.Api/Dockerfile
+    container_name: ecommerce-users
+    environment:
+      ConnectionStrings__UsersDb: "Server=sqlserver,1433;Database=UsersDb;User Id=sa;Password=${SQL_SA_PASSWORD:-Your_password123!};TrustServerCertificate=True;Encrypt=False"
+      Jwt__Key: "${JWT_KEY:-clave-de-desarrollo-cambiar-en-produccion-32}"
+      Jwt__Issuer: "ecommerce"
+      Jwt__Audience: "ecommerce-clients"
+    ports:
+      - "8082:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - ecommerce
+
+  orders-api:
+    build:
+      context: .
+      dockerfile: src/Services/Orders/Ecommerce.Orders.Api/Dockerfile
+    container_name: ecommerce-orders
+    environment:
+      ConnectionStrings__OrdersDb: "Server=sqlserver,1433;Database=OrdersDb;User Id=sa;Password=${SQL_SA_PASSWORD:-Your_password123!};TrustServerCertificate=True;Encrypt=False"
+      Catalog__BaseUrl: "http://catalog-api:8080/"
+      RabbitMq__Host: "rabbitmq"
+      RabbitMq__User: "${RABBITMQ_USER:-guest}"
+      RabbitMq__Password: "${RABBITMQ_PASSWORD:-guest}"
+      Jwt__Key: "${JWT_KEY:-clave-de-desarrollo-cambiar-en-produccion-32}"
+      Jwt__Issuer: "ecommerce"
+      Jwt__Audience: "ecommerce-clients"
+    ports:
+      - "8083:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      catalog-api:
+        condition: service_started
+    networks:
+      - ecommerce
+
+  notifications-api:
+    build:
+      context: .
+      dockerfile: src/Services/Notifications/Ecommerce.Notifications.Api/Dockerfile
+    container_name: ecommerce-notifications
+    environment:
+      ConnectionStrings__NotificationsDb: "Server=sqlserver,1433;Database=NotificationsDb;User Id=sa;Password=${SQL_SA_PASSWORD:-Your_password123!};TrustServerCertificate=True;Encrypt=False"
+      RabbitMq__Host: "rabbitmq"
+      RabbitMq__User: "${RABBITMQ_USER:-guest}"
+      RabbitMq__Password: "${RABBITMQ_PASSWORD:-guest}"
+      Smtp__Host: "mailhog"
+      Smtp__Port: "1025"
+      Smtp__From: "no-reply@ecommerce.local"
+      Smtp__FromName: "Ecommerce Notificaciones"
+    ports:
+      - "8084:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+    networks:
+      - ecommerce
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: ecommerce-prometheus
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - catalog-api
+      - users-api
+      - orders-api
+      - notifications-api
+    networks:
+      - ecommerce
+
+networks:
+  ecommerce:
+    driver: bridge
+
+volumes:
+  sql-data:
