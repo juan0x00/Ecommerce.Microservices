@@ -92,13 +92,10 @@ curl http://localhost:8084/api/notifications/order/ORDER_ID
 
 Casos de rechazo incluidos en la simulación: un correo terminado en `@rechazo.test` o un total mayor a 50,000 hace que la pasarela simulada rechace el pago; el pedido queda en `PaymentFailed` y el stock reservado se libera.
 
-## Prueba end-to-end (PowerShell 5.1+)
-
-> Requiere que los 4 servicios estén arriba (`docker compose up`).
-
-### 1. Crear un producto — Products API `:8081`
+## Flujo de prueba (PowerShell)
 
 ```powershell
+# 1. Crear un producto
 $productBody = @{
     name        = "Laptop Pro 14"
     description = "16GB RAM"
@@ -106,82 +103,51 @@ $productBody = @{
     stock       = 5
 } | ConvertTo-Json
 
-$product = Invoke-RestMethod -Uri "http://localhost:8081/api/products" `
-                             -Method Post `
-                             -ContentType "application/json" `
-                             -Body $productBody
+$PRODUCT_ID = (Invoke-RestMethod -Uri "http://localhost:8081/api/products" `
+                                 -Method Post `
+                                 -ContentType "application/json" `
+                                 -Body $productBody).id
 
-$PRODUCT_ID = $product.id
-Write-Host "Producto creado: $PRODUCT_ID"
-```
-
-### 2. Registrar usuario — Users API `:8082`
-
-```powershell
-$registerBody = @{
-    fullName = "Juan Coronado"
-    email    = "juan@correo.com"
-    password = "Password123"
-} | ConvertTo-Json
-
+# 2. Registrar usuario y obtener token
 Invoke-RestMethod -Uri "http://localhost:8082/api/users/register" `
                   -Method Post `
                   -ContentType "application/json" `
-                  -Body $registerBody | Out-Null
-```
+                  -Body (@{
+                      fullName = "Juan Coronado"
+                      email    = "juan@correo.com"
+                      password = "Password123"
+                  } | ConvertTo-Json) | Out-Null
 
-### 3. Login y obtener el token
+$TOKEN = (Invoke-RestMethod -Uri "http://localhost:8082/api/users/login" `
+                            -Method Post `
+                            -ContentType "application/json" `
+                            -Body (@{
+                                email    = "juan@correo.com"
+                                password = "Password123"
+                            } | ConvertTo-Json)).accessToken
 
-```powershell
-$loginBody = @{
-    email    = "juan@correo.com"
-    password = "Password123"
-} | ConvertTo-Json
+# 3. Crear pedido ($PRODUCT_ID ya viene del paso 1)
+$ORDER_ID = (Invoke-RestMethod -Uri "http://localhost:8083/api/orders" `
+                               -Method Post `
+                               -Headers @{ Authorization = "Bearer $TOKEN" } `
+                               -ContentType "application/json" `
+                               -Body (@{
+                                   items = @(
+                                       @{
+                                           productId = $PRODUCT_ID
+                                           quantity  = 2
+                                       }
+                                   )
+                               } | ConvertTo-Json -Depth 5)).id
 
-$login = Invoke-RestMethod -Uri "http://localhost:8082/api/users/login" `
-                           -Method Post `
-                           -ContentType "application/json" `
-                           -Body $loginBody
+# 4. Ver el correo en MailHog y la notificación registrada
+Start-Process "http://localhost:8025"
 
-$TOKEN = $login.accessToken
-```
-
-### 4. Crear pedido — Orders API `:8083`
-
-```powershell
-$orderBody = @{
-    items = @(
-        @{
-            productId = $PRODUCT_ID
-            quantity  = 2
-        }
-    )
-} | ConvertTo-Json -Depth 5
-
-$order = Invoke-RestMethod -Uri "http://localhost:8083/api/orders" `
-                           -Method Post `
-                           -Headers @{ Authorization = "Bearer $TOKEN" } `
-                           -ContentType "application/json" `
-                           -Body $orderBody
-
-$ORDER_ID = $order.id
-Write-Host "Pedido creado: $ORDER_ID (status=$($order.status), total=$($order.total))"
-```
-
-### 5. Ver la notificación registrada — Notifications API `:8084`
-
-```powershell
 Invoke-RestMethod -Uri "http://localhost:8084/api/notifications/order/$ORDER_ID" `
                   -Headers @{ Authorization = "Bearer $TOKEN" } | Format-List
 ```
 
-### 6. Ver el correo en MailHog
-
-```powershell
-Start-Process "http://localhost:8025"
-```
-
-> El worker de notificaciones consume el evento de forma asíncrona; si el paso 5 devuelve `404`, espera ~2 segundos y reintenta.
+Casos de rechazo incluidos en la simulación: un correo terminado en `@rechazo.test` o un total mayor a 50,000 hace que la pasarela simulada rechace el pago; el pedido queda en `PaymentFailed` y el stock reservado se libera.
 
 
 ## Pruebas
