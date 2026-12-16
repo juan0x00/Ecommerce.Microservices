@@ -197,3 +197,6 @@ Los servicios aceptan `Database__Provider=Sqlite` y una cadena `Data Source=arch
 - El pago es simulado; la interfaz `IPaymentGateway` permite sustituirlo por una pasarela real.
 - El API Gateway no se incluyó: los servicios exponen sus propios puertos. Con un gateway (YARP u Ocelot) se centralizarían autenticación, cuotas y trazabilidad.
 - No hay migraciones de EF Core: el esquema se crea con `EnsureCreated` para simplificar el arranque. En un entorno productivo correspondería migraciones versionadas.
+
+Licencia
+Distribuido bajo la Licencia MIT.
