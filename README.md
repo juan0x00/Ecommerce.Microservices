@@ -92,64 +92,6 @@ curl http://localhost:8084/api/notifications/order/ORDER_ID
 
 Casos de rechazo incluidos en la simulación: un correo terminado en `@rechazo.test` o un total mayor a 50,000 hace que la pasarela simulada rechace el pago; el pedido queda en `PaymentFailed` y el stock reservado se libera.
 
-## Flujo de prueba (PowerShell)
-
-```powershell
-# 1. Crear un producto
-$productBody = @{
-    name        = "Laptop Pro 14"
-    description = "16GB RAM"
-    price       = 1500
-    stock       = 5
-} | ConvertTo-Json
-
-$PRODUCT_ID = (Invoke-RestMethod -Uri "http://localhost:8081/api/products" `
-                                 -Method Post `
-                                 -ContentType "application/json" `
-                                 -Body $productBody).id
-
-# 2. Registrar usuario y obtener token
-Invoke-RestMethod -Uri "http://localhost:8082/api/users/register" `
-                  -Method Post `
-                  -ContentType "application/json" `
-                  -Body (@{
-                      fullName = "Juan Coronado"
-                      email    = "juan@correo.com"
-                      password = "Password123"
-                  } | ConvertTo-Json) | Out-Null
-
-$TOKEN = (Invoke-RestMethod -Uri "http://localhost:8082/api/users/login" `
-                            -Method Post `
-                            -ContentType "application/json" `
-                            -Body (@{
-                                email    = "juan@correo.com"
-                                password = "Password123"
-                            } | ConvertTo-Json)).accessToken
-
-# 3. Crear pedido ($PRODUCT_ID ya viene del paso 1)
-$ORDER_ID = (Invoke-RestMethod -Uri "http://localhost:8083/api/orders" `
-                               -Method Post `
-                               -Headers @{ Authorization = "Bearer $TOKEN" } `
-                               -ContentType "application/json" `
-                               -Body (@{
-                                   items = @(
-                                       @{
-                                           productId = $PRODUCT_ID
-                                           quantity  = 2
-                                       }
-                                   )
-                               } | ConvertTo-Json -Depth 5)).id
-
-# 4. Ver el correo en MailHog y la notificación registrada
-Start-Process "http://localhost:8025"
-
-Invoke-RestMethod -Uri "http://localhost:8084/api/notifications/order/$ORDER_ID" `
-                  -Headers @{ Authorization = "Bearer $TOKEN" } | Format-List
-```
-
-Casos de rechazo incluidos en la simulación: un correo terminado en `@rechazo.test` o un total mayor a 50,000 hace que la pasarela simulada rechace el pago; el pedido queda en `PaymentFailed` y el stock reservado se libera.
-
-
 ## Pruebas
 
 ```bash
